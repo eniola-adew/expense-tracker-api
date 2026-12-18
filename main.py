@@ -11,7 +11,7 @@ expenses = [Expense.model_validate(item) for item in data]
 
 
 # GET request handlers
-@app.get("/api")
+@app.get("/api", status_code=status.HTTP_200_OK)
 async def root():
     return {"message": "Expense Tracker API"}
 
@@ -21,8 +21,8 @@ async def read_items() -> list[Expense]:
     return expenses
 
 
-@app.get("/api/expenses/{item_id}")
-async def read_item(item_id: int):
+@app.get("/api/expenses/{item_id}", status_code=status.HTTP_200_OK)
+async def read_item(item_id: int) -> Expense:
     expense = next((e for e in expenses if e.id == item_id), None)
     if expense is None:
         raise HTTPException(status_code=404, detail="Item not found")
@@ -31,7 +31,7 @@ async def read_item(item_id: int):
 
 # POST request handler
 @app.post("/api/expenses", status_code=status.HTTP_201_CREATED, response_model=Expense)
-async def create_item(expense: CreateExpense):
+async def create_item(expense: CreateExpense) -> Expense:
 
     highest_id = max(expenses, key=lambda e: e.id).id
     current_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -51,7 +51,7 @@ async def create_item(expense: CreateExpense):
 @app.put(
     "/api/expenses/{item_id}", status_code=status.HTTP_200_OK, response_model=Expense
 )
-async def update_item(item_id: int, expense: CreateExpense):
+async def update_item(item_id: int, expense: CreateExpense) -> Expense:
     existing_expense = next((e for e in expenses if e.id == item_id), None)
     if existing_expense is None:
         raise HTTPException(status_code=404, detail="Item not found")
@@ -68,7 +68,7 @@ async def update_item(item_id: int, expense: CreateExpense):
 
 # DELETE request handler
 @app.delete("/api/expenses/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def remove_item(item_id: int):
+async def remove_item(item_id: int) -> None:
     expense = next((e for e in expenses if e.id == item_id), None)
     if expense is None:
         raise HTTPException(status_code=404, detail="Item not found")
