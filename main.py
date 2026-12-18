@@ -64,3 +64,12 @@ async def update_item(item_id: int, expense: CreateExpense):
     )
     expenses[expenses.index(existing_expense)] = updated_expense
     return updated_expense
+
+
+# DELETE request handler
+@app.delete("/api/expenses/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def remove_item(item_id: int):
+    expense = next((e for e in expenses if e.id == item_id), None)
+    if expense is None:
+        raise HTTPException(status_code=404, detail="Item not found")
+    expenses.remove(expense)
