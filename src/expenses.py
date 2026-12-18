@@ -5,6 +5,8 @@ data = [
         "amount": 4.50,
         "category": "Food",
         "date": "2026-06-01",
+        "created_at": "2026-06-01 09:00:00",
+        "updated_at": "2026-06-01 09:30:00",
     },
     {
         "id": 2,
@@ -12,6 +14,8 @@ data = [
         "amount": 65.20,
         "category": "Groceries",
         "date": "2026-06-02",
+        "created_at": "2026-06-02 09:00:00",
+        "updated_at": "2026-06-02 09:30:00",
     },
     {
         "id": 3,
@@ -19,6 +23,8 @@ data = [
         "amount": 45.00,
         "category": "Transport",
         "date": "2026-06-03",
+        "created_at": "2026-06-03 09:00:00",
+        "updated_at": "2026-06-03 09:30:00",
     },
     {
         "id": 4,
@@ -26,6 +32,8 @@ data = [
         "amount": 15.49,
         "category": "Entertainment",
         "date": "2026-06-04",
+        "created_at": "2026-06-04 09:00:00",
+        "updated_at": "2026-06-04 09:30:00",
     },
     {
         "id": 5,
@@ -33,6 +41,8 @@ data = [
         "amount": 28.50,
         "category": "Food",
         "date": "2026-06-05",
+        "created_at": "2026-06-05 09:00:00",
+        "updated_at": "2026-06-05 09:30:00",
     },
     {
         "id": 6,
@@ -40,6 +50,8 @@ data = [
         "amount": 85.00,
         "category": "Utilities",
         "date": "2026-06-06",
+        "created_at": "2026-06-06 09:00:00",
+        "updated_at": "2026-06-06 09:30:00",
     },
     {
         "id": 7,
@@ -47,6 +59,8 @@ data = [
         "amount": 40.00,
         "category": "Health",
         "date": "2026-06-07",
+        "created_at": "2026-06-07 09:00:00",
+        "updated_at": "2026-06-07 09:30:00",
     },
     {
         "id": 8,
@@ -54,6 +68,8 @@ data = [
         "amount": 12.99,
         "category": "Stationery",
         "date": "2026-06-08",
+        "created_at": "2026-06-08 09:00:00",
+        "updated_at": "2026-06-08 09:30:00",
     },
     {
         "id": 9,
@@ -61,6 +77,8 @@ data = [
         "amount": 24.00,
         "category": "Entertainment",
         "date": "2026-06-09",
+        "created_at": "2026-06-09 09:00:00",
+        "updated_at": "2026-06-09 09:30:00",
     },
     {
         "id": 10,
@@ -68,5 +86,7 @@ data = [
         "amount": 50.00,
         "category": "Transport",
         "date": "2026-06-10",
+        "created_at": "2026-06-10 09:00:00",
+        "updated_at": "2026-06-10 09:30:00",
     },
 ]

@@ -6,7 +6,8 @@ class Expense(BaseModel):
     title: str
     amount: float
     category: str
-    date: str
+    created_at: str
+    updated_at: str
 
 
 class CreateExpense(BaseModel):
