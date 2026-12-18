@@ -2,8 +2,8 @@ from fastapi import FastAPI
 
 app = FastAPI()
 
-from expenses import data
-from models import Expense
+from src.expenses import data
+from src.models import Expense
 
 expenses = [Expense.model_validate(item) for item in data]
 
