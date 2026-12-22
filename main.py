@@ -1,13 +1,14 @@
-import datetime
+from datetime import UTC, datetime
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-app = FastAPI()
-
-from src.expenses import data
+from src.db.database import get_db
+from src.db.db_models import Expense as DBExpense
 from src.models import CreateExpense, Expense
 
-expenses = [Expense.model_validate(item) for item in data]
+app = FastAPI()
 
 
 # GET request handlers
@@ -17,59 +18,67 @@ async def root():
 
 
 @app.get("/api/expenses", status_code=status.HTTP_200_OK)
-async def read_items() -> list[Expense]:
-    return expenses
+def read_items(db: Session = Depends(get_db)) -> list[Expense]:
+    statement = select(DBExpense)
+    expenses = db.scalars(statement).all()
+    return [Expense.model_validate(expense) for expense in expenses]
 
 
 @app.get("/api/expenses/{item_id}", status_code=status.HTTP_200_OK)
-async def read_item(item_id: int) -> Expense:
-    expense = next((e for e in expenses if e.id == item_id), None)
+def read_item(item_id: int, db: Session = Depends(get_db)) -> Expense:
+    expense = db.get(DBExpense, item_id)
     if expense is None:
         raise HTTPException(status_code=404, detail="Item not found")
-    return expense
+
+    return Expense.model_validate(expense)
 
 
 # POST request handler
 @app.post("/api/expenses", status_code=status.HTTP_201_CREATED, response_model=Expense)
-async def create_item(expense: CreateExpense) -> Expense:
-
-    highest_id = max(expenses, key=lambda e: e.id).id
-    current_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    new_expense = Expense(
-        id=highest_id + 1 if highest_id else 1,
-        created_at=current_date,
-        updated_at=current_date,
+def create_item(expense: CreateExpense, db: Session = Depends(get_db)) -> Expense:
+    new_expense = DBExpense(
         **expense.model_dump(),
+        created_at=datetime.now(UTC),
+        updated_at=datetime.now(UTC),
     )
 
-    expenses.append(new_expense)
-    return new_expense
+    db.add(new_expense)
+    db.commit()
+    db.refresh(new_expense)
+
+    return Expense.model_validate(new_expense)
 
 
 # PUT request handler
 @app.put(
     "/api/expenses/{item_id}", status_code=status.HTTP_200_OK, response_model=Expense
 )
-async def update_item(item_id: int, expense: CreateExpense) -> Expense:
-    existing_expense = next((e for e in expenses if e.id == item_id), None)
+def update_item(
+    item_id: int, expense: CreateExpense, db: Session = Depends(get_db)
+) -> Expense:
+    existing_expense = db.get(DBExpense, item_id)
+
     if existing_expense is None:
         raise HTTPException(status_code=404, detail="Item not found")
-    updated_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    updated_expense = Expense(
-        id=item_id,
-        **expense.model_dump(),
-        created_at=existing_expense.created_at,
-        updated_at=updated_date,
-    )
-    expenses[expenses.index(existing_expense)] = updated_expense
-    return updated_expense
+
+    existing_expense.title = expense.title
+    existing_expense.amount = expense.amount
+    existing_expense.category = expense.category
+    existing_expense.updated_at = datetime.now(UTC)
+
+    db.commit()
+    db.refresh(existing_expense)
+
+    return Expense.model_validate(existing_expense)
 
 
 # DELETE request handler
 @app.delete("/api/expenses/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def remove_item(item_id: int) -> None:
-    expense = next((e for e in expenses if e.id == item_id), None)
+async def remove_item(item_id: int, db: Session = Depends(get_db)) -> None:
+    expense = db.get(DBExpense, item_id)
+
     if expense is None:
         raise HTTPException(status_code=404, detail="Item not found")
-    expenses.remove(expense)
+
+    db.delete(expense)
+    db.commit()

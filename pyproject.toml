@@ -7,3 +7,6 @@ dependencies = [
     "psycopg>=3.3.10",
     "sqlalchemy>=2.1.10",
 ]
+
+[tool.ruff.lint]
+ignore = ["B008"]
