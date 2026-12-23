@@ -18,14 +18,14 @@ async def root():
 
 
 @app.get("/api/expenses", status_code=status.HTTP_200_OK)
-def read_items(db: Session = Depends(get_db)) -> list[Expense]:
+async def read_items(db: Session = Depends(get_db)) -> list[Expense]:
     statement = select(DBExpense)
     expenses = db.scalars(statement).all()
     return [Expense.model_validate(expense) for expense in expenses]
 
 
 @app.get("/api/expenses/{item_id}", status_code=status.HTTP_200_OK)
-def read_item(item_id: int, db: Session = Depends(get_db)) -> Expense:
+async def read_item(item_id: int, db: Session = Depends(get_db)) -> Expense:
     expense = db.get(DBExpense, item_id)
     if expense is None:
         raise HTTPException(status_code=404, detail="Item not found")
@@ -35,7 +35,7 @@ def read_item(item_id: int, db: Session = Depends(get_db)) -> Expense:
 
 # POST request handler
 @app.post("/api/expenses", status_code=status.HTTP_201_CREATED, response_model=Expense)
-def create_item(expense: CreateExpense, db: Session = Depends(get_db)) -> Expense:
+async def create_item(expense: CreateExpense, db: Session = Depends(get_db)) -> Expense:
     new_expense = DBExpense(
         **expense.model_dump(),
         created_at=datetime.now(UTC),
@@ -53,7 +53,7 @@ def create_item(expense: CreateExpense, db: Session = Depends(get_db)) -> Expens
 @app.put(
     "/api/expenses/{item_id}", status_code=status.HTTP_200_OK, response_model=Expense
 )
-def update_item(
+async def update_item(
     item_id: int, expense: CreateExpense, db: Session = Depends(get_db)
 ) -> Expense:
     existing_expense = db.get(DBExpense, item_id)
