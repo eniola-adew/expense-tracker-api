@@ -3,7 +3,8 @@ from datetime import UTC, datetime
 from sqlalchemy.orm import Session
 
 from src.db.db_models import Expense as DBExpense
-from src.models import CreateExpense, Expense
+
+from .schemas import CreateExpense, Expense
 
 
 def get_expenses(db: Session) -> list[Expense]:
