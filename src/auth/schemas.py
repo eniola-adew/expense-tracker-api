@@ -1,7 +1,11 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel
 
 
 class UserCreate(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    username: str
+    password: str
+
+
+class UserLogin(BaseModel):
     username: str
     password: str
